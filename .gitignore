@@ -86,3 +86,6 @@ captures/
 # Reviewed documentation illustrations
 !/docs/images/*.png
 !/docs/images/*.jpg
+
+# Reviewed intro video
+!/docs/media/rua-intro.mp4

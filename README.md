@@ -11,13 +11,25 @@ An LLM agent that maps, finds and walks to things on a Unitree Go2.
 ![Simulation](https://img.shields.io/badge/Simulation-MuJoCo-C8F135)
 ![LLM](https://img.shields.io/badge/LLM-Qwen3.5--9B%20%7C%20Claude-6E56CF)
 
-[快速开始](#快速开始) · [系统组成](#系统组成) · [原子能力](#原子能力) · [实测结果](#实测结果) · [文档](#文档)
+[介绍视频](#介绍视频) · [快速开始](#快速开始) · [系统组成](#系统组成) · [原子能力](#原子能力) · [实测结果](#实测结果) · [文档](#文档)
 
 <img src="docs/images/hero-laptop.png" alt="仿真里的 Go2 收到“帮我到笔记本电脑旁边”后，正绕过椅子走向桌上的电脑" width="900">
 
 <sub>MuJoCo 仿真：收到“帮我到笔记本电脑旁边”，先走到看得清的地方核对目标，再靠过去。</sub>
 
 </div>
+
+## 介绍视频
+
+<div align="center">
+
+<a href="docs/media/rua-intro.mp4"><img src="docs/images/video-cover.jpg" alt="点开看 RUA 介绍视频" width="720"></a>
+
+<sub>点图播放，3 分 10 秒，无声。先看仿真里的完整流程和 18 项能力，2:03 起是真狗自己建图、走到瑜伽垫旁、再回起点。</sub>
+
+</div>
+
+真狗画面拍于 2026 年 12 月 25 日，加速的片段在画面上标了倍数。
 
 ## 它能做什么
 
