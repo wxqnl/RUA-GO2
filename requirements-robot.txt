@@ -1,0 +1,4 @@
+# 控制台的深度图配准与相机校正
+-r requirements.txt
+opencv-python-headless>=4.8
+# 设备端另需宇树 SDK 和匹配的 Cyclone DDS。D435i 依赖见 requirements-camera.txt。

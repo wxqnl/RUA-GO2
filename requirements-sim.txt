@@ -1,0 +1,8 @@
+# MuJoCo / DDS 仿真，使用独立的 Python 3.10 环境。
+# 另需 unitree_sdk2py 源码、Go2 模型及行走策略。ROS 2 可视化使用系统环境。
+-r requirements.txt
+numpy==1.26.4
+opencv-python-headless>=4.8,<4.12
+mujoco>=3.2,<4
+torch>=2
+cyclonedds==0.10.2

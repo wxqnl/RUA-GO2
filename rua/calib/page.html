@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Go2 相机标定</title>
+<style>
+:root{color-scheme:dark;--bg:#101214;--panel:#1a1d21;--line:#2c3137;--text:#eceff2;--dim:#9aa3ad;--go:#4cc38a;--aim:#ffb224}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 340px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Noto Sans CJK SC","PingFang SC",sans-serif}
+main>div{width:100%;display:grid;justify-items:center;gap:12px}
+main{position:relative;display:grid;place-items:center;min-width:0;padding:20px}
+.stage{position:relative;width:min(100%,calc((100vh - 190px)*16/9));aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.stage.flash{outline:6px solid var(--go)}
+.stage img,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.flip{transform:scaleX(-1)}
+.say{width:min(100%,calc((100vh - 190px)*16/9));font-size:26px;font-weight:600;min-height:44px}
+.say small{display:block;font-size:17px;font-weight:400;color:var(--dim)}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:22px;overflow:auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:19px;margin:0}h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:500}
+ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--go);transition:width .3s}
+.row{display:flex;justify-content:space-between;margin-bottom:4px}
+button{font:inherit;color:var(--text);background:none;border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}button:focus-visible{outline:2px solid var(--aim)}
+.ok{color:var(--go)}.bad{color:#ff8b7e}.num{font-variant-numeric:tabular-nums}
+#mute{color:var(--aim)}
+[hidden]{display:none!important}
+section{display:grid;gap:18px}
+.field{display:grid;grid-template-columns:1fr 84px;gap:6px 10px;align-items:center}
+.field input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%;text-align:right}
+.field input:focus-visible{outline:2px solid var(--aim)}
+.main{background:var(--go);border-color:var(--go);color:#08130d;font-weight:600}.main:hover{border-color:var(--text)}.main:disabled{opacity:.5}
+#warn{width:min(100%,calc((100vh - 190px)*16/9));background:#3a1d1a;color:#ffc9c2;border-radius:8px;padding:10px 14px;font-size:20px;font-weight:600}
+.goal{color:var(--dim)}.goal.done{color:var(--go)}
+label{display:flex;gap:8px;align-items:center;color:var(--dim)}
+</style>
+<main>
+  <div>
+    <div class="say" id="say" aria-live="polite">正在连接机器狗…</div>
+    <div id="warn" role="alert" hidden></div>
+    <div class="stage" id="stage"><img id="view" alt="头部相机画面"><canvas id="over" width="1280" height="720"></canvas></div>
+  </div>
+</main>
+<aside>
+  <section id="one">
+    <h1>第一步：镜头</h1>
+    <ol>
+      <li>狗站着或趴着都行，全程别让它走动。</li>
+      <li>纸的四条边都用胶带贴平，双手拿着板子的边，离镜头 20 到 60 厘米。</li>
+      <li>移到黄框处，拿稳半秒，听到“嘀”就换下一个位置。</li>
+    </ol>
+    <div><div class="row"><span>已拍</span><span class="num" id="count"></span></div><div class="bar"><i id="bar1"></i></div></div>
+    <div><div class="row"><span>画面覆盖</span><span class="num" id="cover"></span></div><div class="bar"><i id="bar2"></i></div></div>
+    <div><div class="row"><span>左右倾斜</span><span class="num" id="tx"></span></div><div class="row"><span>上下倾斜</span><span class="num" id="ty"></span></div></div>
+    <div id="result"></div>
+  </section>
+  <section id="ask" hidden>
+    <h1>第二步：安装位置</h1>
+    <ol>
+      <li>把 1 号板平贴在墙上，图案朝外、摆正，全程不要再动它。</li>
+      <li>板子前面留出约 2 米空地，狗用遥控器站起来。</li>
+      <li>量好下面两个数，再点开始。程序不会让狗动，走路由你遥控。</li>
+    </ol>
+    <div class="field">
+      <label for="b1">1 号板纸下沿离地（厘米）</label><input id="b1" type="number" min="0" max="240" step="0.1" value="0">
+      <label for="b2">2 号板，没贴就不用管</label><input id="b2" type="number" min="0" max="240" step="0.1" value="0">
+      <label for="five">连续 5 格的长度（毫米）</label><input id="five" type="number" min="151" max="209" step="0.1" value="180">
+    </div>
+    <button class="main" id="go">开始第二步</button>
+    <p class="bad" id="trouble" hidden></p>
+  </section>
+  <section id="two" hidden>
+    <h1>第二步：安装位置</h1>
+    <ol>
+      <li>按左上角的提示，用遥控器带狗换位置。</li>
+      <li>每到一处站稳两秒，听到“嘀”再走。</li>
+      <li>板子始终要在画面里，慢慢走。</li>
+    </ol>
+    <div id="goals"></div>
+    <div id="placed"></div>
+    <button id="redo">重做第二步</button>
+  </section>
+  <div class="hint" id="mute">点一下页面任意处，打开提示音</div>
+  <label><input type="checkbox" id="mirror" checked>画面左右镜像，像照镜子</label>
+  <div style="margin-top:auto"><h2 id="dog"></h2><button id="again">从第一步重新采集</button></div>
+</aside>
+<script>
+const $=id=>document.getElementById(id),over=$("over").getContext("2d")
+let last=0,shown=-1,busy=false,sound
+addEventListener("pointerdown",()=>{if(!sound){sound=new AudioContext();$("mute").hidden=true;beep()}})
+function beep(f=880,d=.12){if(!sound)return;const o=sound.createOscillator(),g=sound.createGain();o.frequency.value=f;g.gain.setValueAtTime(.2,sound.currentTime);g.gain.exponentialRampToValueAtTime(.001,sound.currentTime+d);o.connect(g).connect(sound.destination);o.start();o.stop(sound.currentTime+d)}
+const mirror=()=>{for(const e of [$("view"),$("over")])e.classList.toggle("flip",$("mirror").checked)}
+$("mirror").onchange=mirror;mirror()
+let stage="",redo=false
+const post=(to,body)=>fetch(to,{method:"POST",body:body&&JSON.stringify(body)})
+$("go").onclick=async()=>{$("go").disabled=true;last=0;redo=false;try{const r=await post("/drive",{bottoms:[$("b1").value,$("b2").value],five:$("five").value});if(!r.ok){$("trouble").hidden=false;$("trouble").textContent="尺寸填得不对，请检查"}}finally{$("go").disabled=false}}
+$("redo").onclick=()=>{if(confirm("重做第二步？已记下的位置会移到旧文件夹。"))redo=true}
+const line=(text,kind)=>{const p=document.createElement("p");p.className=kind||"";p.textContent=text;return p}
+function show(d){
+  const next=d.mount&&!redo?"two":d.lens.result?"ask":"one"
+  if(next!==stage){stage=next;last=-1;for(const id of["one","ask","two"])$(id).hidden=id!==next;if(next!=="one"&&$("mirror").checked){$("mirror").checked=false;mirror()}}
+  $("trouble").hidden=!d.trouble;if(d.trouble)$("trouble").textContent=d.trouble
+}
+function placed(m){
+  $("goals").replaceChildren(...m.goals.map(([k,n,all])=>{const e=document.createElement("div");e.className="row goal"+(n>=all?" done":"");const a=document.createElement("span"),b=document.createElement("span");a.textContent=k;b.className="num";b.textContent=n+" / "+all;e.append(a,b);return e}))
+  const r=m.result;if(!r){$("placed").textContent="";return}
+  const w=Object.values(r.walls||{}).find(Boolean)
+  $("placed").replaceChildren(line("第二步完成，可以停下狗了。","ok"),
+    line(`镜头离地 ${(r.height*100).toFixed(1)} 厘米，在机身中心前方 ${(r.forward*100).toFixed(1)} 厘米，低头 ${r.pitch_deg.toFixed(1)}°。`),
+    line(`没参与计算的照片，预测偏差约 ${(r.held_out_m*100).toFixed(1)} 厘米。`),
+    line(w?`和雷达看到的墙相差 ${(Math.abs(w.gap_m)*100).toFixed(1)} 厘米、${Math.abs(w.turn_deg).toFixed(1)}°。`:"雷达没看清板子后面的墙，没做这项核对。"),
+    line(r.delay_s==null?"画面延迟没有测出来。":`画面比位置晚 ${Math.round(r.delay_s*1000)} 毫秒。`))
+}
+$("again").onclick=async()=>{if(confirm("从第一步重新采集？镜头照片会移到旧文件夹，不会删除，第二步也要重做。")){await post("/restart");last=0;redo=false}}
+function draw(s){
+  over.clearRect(0,0,1280,720)
+  const g=s.grid||[[0]],h=720/g.length,w=1280/g[0].length
+  if(s.grid&&!s.result)g.forEach((row,r)=>row.forEach((n,c)=>{if(n>=s.per){over.fillStyle="rgba(76,195,138,.20)";over.fillRect(c*w+2,r*h+2,w-4,h-4)}}))
+  if(s.target&&!s.result){const[x,y,a,b]=s.target;over.lineWidth=7;over.strokeStyle="#ffb224";over.strokeRect(x*1280+4,y*720+4,a*1280-8,b*720-8)}
+  if(s.corners){over.fillStyle="#4cc38a";for(const[x,y]of s.corners){over.beginPath();over.arc(x*1280,y*720,5,0,7);over.fill()}}
+}
+async function tick(){
+  if(busy)return;busy=true
+  try{
+    const d=await(await fetch("/state")).json()
+    show(d)
+    const s=stage==="two"?d.mount:d.lens
+    $("dog").textContent=(d.online?"已连接":"连接中断")+(d.battery!=null?"　电量 "+d.battery+"%":"")+"　程序不能让狗动"
+    const say=!d.online?"和机器狗的连接中断，正在重连":d.starting?"正在启动雷达定位，请让狗站着别动…":stage==="ask"?"第一步完成，接着做第二步":s.solving?"正在计算…":s.message
+    $("say").replaceChildren(say)
+    if(d.online&&!s.result&&!s.solving&&!d.starting){const m=document.createElement("small");m.textContent=s.hint;$("say").append(m)}
+    $("warn").hidden=!s.warning||!!s.result;$("warn").textContent=s.warning||""
+    if(last<0)last=s.count
+    if(s.count>last){beep();$("stage").classList.add("flash");setTimeout(()=>$("stage").classList.remove("flash"),250)}
+    last=s.count
+    const box=stage==="two"?$("placed"):$("result")
+    if(s.result&&box.dataset.done!=="1"&&stage!=="one"){beep(660,.2);setTimeout(()=>beep(990,.35),220)}
+    box.dataset.done=s.result?"1":""
+    if(stage==="two")placed(s)
+    if(stage==="one"){
+      const cells=s.grid.flat(),cover=cells.filter(n=>n>=s.per).length/cells.length
+      $("count").textContent=s.count+" / 至少 "+s.need;$("bar1").style.width=Math.min(100,s.count/s.need*100)+"%"
+      $("cover").textContent=Math.round(cover*100)+"%";$("bar2").style.width=cover*100+"%"
+      $("tx").textContent=Math.min(6,s.tilts["左右"])+" / 6 张";$("ty").textContent=Math.min(6,s.tilts["上下"])+" / 6 张"
+      $("result").replaceChildren(...(s.error?[line(s.error,"bad")]:[]))
+    }
+    draw(s)
+    if(d.seq!==shown){shown=d.seq;const i=new Image;i.onload=()=>{$("view").src=i.src};i.src="/view.jpg?"+d.seq}
+  }catch(e){$("say").textContent="标定程序没有响应"}
+  busy=false
+}
+setInterval(tick,140)
+</script>
+</html>

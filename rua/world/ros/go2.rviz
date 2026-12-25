@@ -1,0 +1,67 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 20; 22; 25
+    Fixed Frame: map
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: 网格
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 20
+      Color: 60; 64; 70
+      Reference Frame: map
+      Offset: {X: 0, Y: 0, Z: -0.3}
+    - Class: rviz_default_plugins/RobotModel
+      Name: 狗
+      Enabled: true
+      Description Source: Topic
+      Description Topic: {Value: /robot_description, Durability Policy: Transient Local}
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 背部雷达（实时）
+      Enabled: true
+      Topic: {Value: /unitree/slam_lidar/points, Reliability Policy: Reliable, Depth: 2}
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 98; 182; 255
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 建图累积
+      Enabled: true
+      Topic: {Value: /unitree/slam_mapping/points, Reliability Policy: Reliable, Depth: 5}
+      Style: Points
+      Size (Pixels): 2
+      Decay Time: 120
+      Color Transformer: AxisColor
+      Axis: Z
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 下巴雷达（避障）
+      Enabled: false
+      Topic: {Value: /utlidar/cloud_deskewed, Reliability Policy: Reliable, Depth: 2}
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 255; 178; 36
+    - Class: rviz_default_plugins/TF
+      Name: 坐标系
+      Enabled: false
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 6
+      Pitch: 0.6
+      Yaw: 3.9
+      Target Frame: base
+      Focal Point: {X: 0, Y: 0, Z: 0}
+Window Geometry:
+  Width: 1280
+  Height: 800

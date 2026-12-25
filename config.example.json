@@ -1,0 +1,50 @@
+{
+  "robot": {
+    "driver": "native",
+    "ssh": "",
+    "ssh_config": "",
+    "python": "python3",
+    "interface": "",
+    "motion": false,
+    "motion_extras": false,
+    "speed": 0.2,
+    "detour": false,
+    "aisles": false,
+    "narrow": false,
+    "rgbd": true,
+    "record": false
+  },
+  "llm": {
+    "provider": "openai",
+    "model": "qwen3.5-9b",
+    "vision_model": "",
+    "base_url": "http://127.0.0.1:18080/v1",
+    "api_key_env": "",
+    "bbox": "norm1000",
+    "extra": {}
+  },
+  "policy": {
+    "confirm": "each",
+    "confirm_standing": true,
+    "approval_timeout": 180,
+    "max_path_m": 60.0,
+    "max_moves_per_task": 40,
+    "max_walk_m": 1.5,
+    "max_turn_deg": 120.0,
+    "min_battery": 20
+  },
+  "explore": {
+    "max_stops": 20,
+    "max_m": 40.0,
+    "max_s": 600,
+    "pause": 0.8
+  },
+  "vggt": {
+    "enabled": false,
+    "python": "",
+    "source": "",
+    "model": "facebook/VGGT-1B",
+    "frames": 20,
+    "device": "auto"
+  }
+}

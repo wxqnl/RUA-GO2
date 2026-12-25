@@ -1,0 +1,2 @@
+# 仅 Claude 接口需要此 SDK。OpenAI 兼容接口和本地脚本模型使用标准库。
+anthropic>=0.50

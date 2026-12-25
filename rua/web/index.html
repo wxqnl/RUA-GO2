@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rua-token" content="__RUA_TOKEN__">
+<title>Go2 RUA</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+<header>
+  <div class="who">
+    <strong id="name">Go2</strong><span class="badge" id="sim" hidden>模拟</span>
+    <p id="status" role="status">正在连接…</p>
+  </div>
+  <dl class="meters">
+    <div><dt>电量</dt><dd id="battery">–</dd></div>
+    <div><dt>姿态</dt><dd id="posture">未知</dd></div>
+    <div><dt>机头灯</dt><dd id="light">未知</dd></div>
+    <div><dt>原厂避障</dt><dd id="avoid">未知</dd></div>
+    <div><dt>定位</dt><dd id="located">–</dd></div>
+    <div><dt>运动锁</dt><dd id="lock">–</dd></div>
+    <div><dt>操控权</dt><dd id="control">–</dd></div>
+  </dl>
+  <button id="stop" class="stop" title="立即让狗停下（Esc）">停止</button>
+</header>
+<div id="alert" class="alert" role="alert" hidden></div>
+<main>
+  <section class="stage" aria-label="地图与画面">
+    <canvas id="map" aria-label="平面图"></canvas>
+    <canvas id="cloud" aria-label="三维重建模型" hidden></canvas>
+    <img id="world" alt="MuJoCo 仿真里的旁观视角" draggable="false" hidden>
+    <div id="tags"></div>
+    <div class="float top-left">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-map" aria-selected="true">平面图</button>
+        <button role="tab" id="tab-cloud" aria-selected="false">三维</button>
+        <button role="tab" id="tab-world" aria-selected="false" hidden>仿真旁观</button>
+      </div>
+      <p id="caption"></p>
+      <label id="pending-filter" hidden><input type="checkbox" id="show-pending"> 显示待核实 <span id="pending-total"></span></label>
+    </div>
+    <div class="float top-right zoom">
+      <button id="zoom-in" aria-label="放大">+</button>
+      <button id="zoom-out" aria-label="缩小">−</button>
+      <button id="fit" aria-label="显示全图">⤢</button>
+    </div>
+    <button class="float" id="perspective" hidden>俯瞰全屋</button>
+    <figure class="camera" id="camera">
+      <img id="view" alt="头部相机画面" hidden>
+      <figcaption id="view-note">等待相机画面</figcaption>
+    </figure>
+    <div class="float card" id="card" hidden>
+      <button class="close" id="card-close" aria-label="关闭">×</button>
+      <h2 id="card-title"></h2>
+      <p id="card-text"></p>
+      <div class="evidence" id="card-evidence"><img id="card-image" alt=""><i id="card-box"></i></div>
+      <button id="card-go" class="primary">让它过去</button>
+    </div>
+    <p class="empty" id="empty">探索开始后，这里会显示雷达地图和行走轨迹。</p>
+  </section>
+  <section class="talk" aria-label="对话">
+    <div class="bar">
+      <h2 id="talk-title">对话</h2>
+      <button id="new-chat">新对话</button>
+      <button id="restart">重新开始</button>
+    </div>
+    <div class="intro" id="intro">
+      <h2>告诉 Go2 你想看哪里</h2>
+      <ol id="guide">
+        <li>让它自己探索周围，沿路建图、读门牌、采集照片。</li>
+        <li>保存地图后，点房间和物体查看详情。</li>
+        <li>点选物体即可出发。位置不确定时会先在远处核对。</li>
+      </ol>
+    </div>
+    <div class="history">
+      <ol id="log" aria-live="polite"></ol>
+      <button id="latest" hidden>回到最新</button>
+    </div>
+    <section id="plan" aria-label="任务计划" hidden>
+      <strong id="plan-title"></strong>
+      <ol id="steps"></ol>
+    </section>
+    <div class="scan" id="scan" hidden>
+      <div><b>正在采集</b><span id="scan-text"></span></div>
+      <button id="walk" hidden>模拟带狗走一圈</button>
+    </div>
+    <div class="approval" id="approval" hidden>
+      <h2 id="approval-title"></h2>
+      <p id="approval-detail"></p>
+      <label><input type="checkbox" id="approval-task"> 这次任务内不再询问</label>
+      <div class="row">
+        <button id="approve" class="primary">确认</button>
+        <button id="refuse">拒绝</button>
+        <span id="approval-left"></span>
+      </div>
+    </div>
+    <div class="device-actions" id="device-actions" aria-label="快捷操作">
+      <button data-command="趴下">趴下</button>
+      <button data-command="站起来">站起</button>
+      <button data-command="坐下">坐下</button>
+      <button data-command="打招呼">招手</button>
+      <button data-command="跳舞">跳舞</button>
+      <button data-command="开灯" id="light-button">开灯</button>
+      <button data-command="打开避障" id="avoid-button">打开避障</button>
+    </div>
+    <div class="hints" id="hints"></div>
+    <form id="form">
+      <textarea id="text" rows="1" placeholder="告诉它要做什么" aria-label="任务" maxlength="2000"></textarea>
+      <button class="primary" id="send">发送</button>
+    </form>
+    <p class="model" id="model"></p>
+  </section>
+</main>
+<dialog id="reset" class="sheet" aria-labelledby="reset-title">
+  <button class="close" id="reset-close" aria-label="关闭">×</button>
+  <h2 id="reset-title">重新开始</h2>
+  <ul id="reset-list"></ul>
+  <h3 id="shelf-title">以前的地图</h3>
+  <ul id="shelf"></ul>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/web/cloud.js"></script>
+<script src="/web/app.js"></script>
+</body>
+</html>

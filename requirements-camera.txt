@@ -1,0 +1,5 @@
+# 只在接 D435i 的设备安装，使用与相机采集程序相同的 Python。
+# 平台缺少预编译包时，需要自行构建对应版本的 librealsense Python 绑定。
+numpy
+opencv-python-headless
+pyrealsense2
