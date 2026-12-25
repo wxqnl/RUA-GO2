@@ -23,9 +23,9 @@ An LLM agent that maps, finds and walks to things on a Unitree Go2.
 
 <div align="center">
 
-<a href="docs/media/rua-intro.mp4"><img src="docs/images/video-cover.jpg" alt="点开看 RUA 介绍视频" width="720"></a>
+<a href="https://raw.githubusercontent.com/wxqnl/RUA-GO2/main/docs/media/rua-intro.mp4"><img src="docs/images/video-cover.jpg" alt="下载 RUA 介绍视频" width="720"></a>
 
-<sub>点图播放，3 分 10 秒，无声。先看仿真里的完整流程和 18 项能力，2:03 起是真狗自己建图、走到瑜伽垫旁、再回起点。</sub>
+<sub>点图下载观看（MP4，9.5 MB），3 分 10 秒，无声。先看仿真里的完整流程和 18 项能力，2:03 起是真狗自己建图、走到瑜伽垫旁、再回起点。</sub>
 
 </div>
 
